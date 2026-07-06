@@ -1,0 +1,11 @@
+1) Crear entorno virtual:
+
+python -m venv venv
+
+2) Activar entorno virtual:
+
+venv\Scripts\activate
+
+3) Desactivar entorno virtual:
+
+deactivate

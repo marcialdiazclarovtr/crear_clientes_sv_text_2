@@ -1,0 +1,93 @@
+1) Se consulta si el cliente existe en SSO de México, esto se hace con este servicio que pide el Rut con digito verificador.
+
+--------------------------------------------------------
+
+URL WSDL:
+
+http://osbpublictest.clarochile.cl:80/SSO-AMX-SBLookUpService/ProxyServices/LookUpProxyService?wsdl
+ 
+--------------------------------------------------------
+
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:look="http://lookup.sso.schema.amx.com">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <look:LookupRequest>
+         <look:userId>13261731-7</look:userId>
+      </look:LookupRequest>
+   </soapenv:Body>
+</soapenv:Envelope>
+
+--------------------------------------------------------
+
+2) Si no existe, se debe agregar a SSO de México. Esto se hace con el servicio siguiente:
+
+--------------------------------------------------------
+ 
+URL WSDL:
+
+http://osbpublictest.clarochile.cl:80/SSO-AMX-SBAddService/ProxyServices/AddProxyService?wsdl
+
+-------------------------------------------------------- 
+
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:add="http://add.sso.schema.amx.com">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <add:AddRequest>
+         <add:Source>MiClaroChile</add:Source>
+         <!--Optional:-->
+         <add:User>
+            <add:LoginName>13261731-7</add:LoginName>
+            <add:UserFormattedName>132617317</add:UserFormattedName>
+            <add:UserFamilyName>Andrea</add:UserFamilyName>
+            <add:UserGivenName>Orellana</add:UserGivenName>
+            <add:EmailOne>andrea.e.orellana@clarochile.cl</add:EmailOne>
+            <add:PhoneNumberOne>56912345678</add:PhoneNumberOne>
+            <add:Password>claro2021</add:Password>
+            <!--clave generica-->
+         </add:User>
+         <!--Zero or more repetitions:-->
+         <add:Parameters>
+            <add:Key>Version</add:Key>
+            <add:Value>Legacy</add:Value>
+            <add:Type>java.lang.String</add:Type>
+         </add:Parameters>
+      </add:AddRequest>
+   </soapenv:Body>
+</soapenv:Envelope>
+ 
+--------------------------------------------------------
+ 
+3) Crear o Actualizar el cliente en Base de Datos de Sucursal Virtual
+
+Para validar si existe como usuario en el portal de Sucursal Virtual, se consulta con esta Query, en SQL Developer
+ 
+select * 
+from portal_user
+where 1=1
+and PUSR_RUT in ('13261731-7');
+--and PUSR_DIGITAL_BIRTH = 1
+;
+
+--------------------------------------------------------
+ 
+Si no existe, se debe crear, y para esto se realiza con el siguiente bloque en sql developer.
+ 
+DECLARE
+    var_P_USER_RUT   VARCHAR2 (20);
+BEGIN
+    var_P_USER_RUT := '15966165-2';
+    SUCVIRUSERS.CREATE_OR_UPDATE_USER (P_USER_RUT => var_P_USER_RUT);
+    COMMIT;
+END;
+
+--------------------------------------------------------
+
+Una vez que se crea, se debe actualizar el correo y la contraseña en la base de datos.
+ 
+update portal_user
+set PUSR_PASSWORD = 'claro2021',PUSR_EMAIL = 'andrea.e.orellana@clarochile.cl'
+where PUSR_RUT in ('13261731-7');
+
+--------------------------------------------------------
+ 
+Una vez que se actualiza, se debe ingresar a la Sucursal Virtual y acceder con la contraseña que se actualizó con la query anterior.

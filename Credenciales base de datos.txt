@@ -1,0 +1,11 @@
+/*
+################################
+RESETEAR SUCURSAL VIRTUAL TEST
+################################
+ 
+Conectarse a la BD SVTEST - 
+Host: 10.38.14.134
+SID: SVUSERTS
+Puerto: 1545
+Usuario: SUCVIRUSERS
+*/
